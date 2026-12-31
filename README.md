@@ -18,7 +18,7 @@ using the `--parallel=CPUS` option. However
 if you want to do a merge sort, the `--merge`
 option is single-threaded and is very slow
 when merging large numbers of files. 
-`psortem` will accpet all your files 
+`psortem` will accept all your files 
 (sorted or unsorted, compressed or plain) and use as many CPUs
 and RAM you have to efficiently sort your data.
 
@@ -33,11 +33,11 @@ conda install -c bioconda -c conda-forge psortem
 ```
 % psortem bigfiles*.txt > sorted
 
-% psrterm -f filenames.fofn > sorted
+% psortem -f filenames.fofn > sorted
 
-% psortm A B.gz C.bz2 D.xz E.zst F.lz4 > sorted
+% psortem A B.gz C.bz2 D.xz E.zst F.lz4 > sorted
 
-% psortem -o sorted -s unsoirted*.txt
+% psortem -o sorted -s unsorted*.txt
 
 ```
 
@@ -47,10 +47,10 @@ conda install -c bioconda -c conda-forge psortem
   (.gz .zst .xz .bz2 .lz4)
 * Assumes input files are *sorted* 
   and will merge them. If you have unsorted
-  file use `-s` to pre-sort them.
-* Control sort keys with `-S`. FOr common
+  files use `-s` to pre-sort them.
+* Control sort keys with `-S`. For common
   case of numeric sort, use the convenience
-  options `-n`.
+  option `-n`.
 * If you have 1000s of files, you can provide
   a file of file names (a FOFN) via `-f`
 
@@ -68,9 +68,9 @@ Use `psortem -h` for full help:
   -v       Show version and exit
   -C       Show citation and exit
   -q       Quiet mode
-  -j CPUS  Theeads to use [0]
+  -j CPUS  Threads to use [0]
   -k INT   Files to merge per CPU [16]
-  -f FOFN  FIle of filenames to sort
+  -f FOFN  File of filenames to sort
   -T DIR   Fast temporary directory [/tmp/tseemann]
   -s       Sort input files first
   -S STR   Unix 'sort' options eg. -k1,1n -t$'\t'
@@ -87,7 +87,7 @@ Use `psortem -h` for full help:
 ## Etymology
 
 * Sounds like "Plz sort 'em!" ("Please sort them")
-* It uses Unix `sort` but uses parallel (`p`) CPUs to do an extenal (`e`) merge (`m`) sort.
+* It uses Unix `sort` but uses parallel (`p`) CPUs to do an external (`e`) merge (`m`) sort.
 * Looks like the word [post-mortem](https://en.wiktionary.org/wiki/post_mortem)
 * Fairly unique amongst software names
 
@@ -95,7 +95,7 @@ Use `psortem -h` for full help:
 
 * [Unix sort command](https://en.wikipedia.org/wiki/Sort_(Unix))
 * [Linux `sort(1)` man page](https://manned.org/sort.1)
-* [External merge   sort](https://en.wikipedia.org/wiki/External_sorting#External_merge_sort)
+* [External merge sort](https://en.wikipedia.org/wiki/External_sorting#External_merge_sort)
 
 ## Feedback
 

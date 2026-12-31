@@ -19,7 +19,7 @@ setup () {
   run -0 $exe -h
   [[ "$output" =~ "merge" ]]
 }
-@test "Ciiation" {
+@test "Citation" {
   run -0 $exe -C
   [[ "$output" =~ "Seemann" ]]
 }
