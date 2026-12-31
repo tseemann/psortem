@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.3';
+my $VER = '0.5.4';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -22,7 +22,7 @@ my %ZCAT = (
 
 my %opt = (
   'j'=>0, 'k'=>16, 'o'=>'', 'f'=>'', 'S'=>'',
-  'T'=>$ENV{'TMPDIR'} // '',
+  'T'=>$ENV{'TMPDIR'} || File::Spec->tmpdir(),
 );
 
 sub msg { say STDERR "@_" unless $opt{'q'} };
@@ -59,7 +59,8 @@ my $size_tot = sum(values %size_of);
 msg(sprintf "Input data totals %.3f GB", $size_tot/1E9);
 msg("Will do a $opt{k}-way tree merge");
 
-my $TD = tempdir(CLEANUP=>1);
+-d $opt{T} && -w $opt{T} or err("Temp dir -T '$opt{T}' is not a writable directory");
+my $TD = tempdir(DIR=>$opt{T}, CLEANUP=>1);
 msg("Working in: $TD");
 my $id=0;
 
