@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.9';
+my $VER = '0.5.10';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -73,7 +73,7 @@ say "SHELL := bash";
 say ".PHONY: all";
 say "RM := rm -f";
 (my $sort_opts = $opt{S}) =~ s/\$/\$\$/g;
-say "SORT := LC_ALL=C sort $sort_opts -T $TD --batch-size=$opt{k}";
+say "SORT := LC_ALL=C sort $sort_opts -T " . sh_esc($TD) . " --batch-size=$opt{k}";
 
 # keep only 2 of a run
 # | awk '$$0==p{c++} $$0!=p{c=1;p=$$0} c<=2' > intermediate_merged.txt
@@ -91,9 +91,9 @@ if ($opt{'s'}) {
     $id++;
     my $out = "$TD/presort_$id";
     $is_temp{$out}++;
-    say "$out : $in";
-    ($in) = zcat($in);
-    say "\t\$(SORT) $in > \$@";
+    say mk_esc($out) . " : " . mk_esc($in);
+    my ($z_in) = zcat($in);
+    say "\t\$(SORT) $z_in > " . sh_esc($out);
     push @sorted, $out;
   }
   @file = @sorted;
@@ -106,40 +106,59 @@ while (@file > 1) {
   my $out = "$TD/pemsort.$id";
   $is_temp{$out}++;
   my @rm = grep { $is_temp{$_} } @in;
-  say "$out : @in";
-  say "\tvmtouch -t \$^" if $opt{'t'};
-  @in = zcat(@in);
-  say "\t\$(SORT) --merge @in > \$@";
-  say "\t\$(RM) @rm" if @rm;
+  say mk_esc($out) . " : " . join(' ', map { mk_esc($_) } @in);
+  say "\tvmtouch -t " . join(' ', map { sh_esc($_) } @in) if $opt{'t'};
+  my @z_in = zcat(@in);
+  say "\t\$(SORT) --merge @z_in > " . sh_esc($out);
+  say "\t\$(RM) " . join(' ', map { sh_esc($_) } @rm) if @rm;
   push @file, $out;
 }
 #say "# FILES: @file";
 @file==1 or err("Expected only 1 file at end!");
-say "all : @file";
+my $final = $file[0];
+say "all : " . mk_esc($final);
 if ($opt{o}) {
   if (my $cmd = compress($opt{o})) {
-    say "\t$cmd \$< > $opt{o}";
-    say "\t\$(RM) \$<";
+    say "\t$cmd " . sh_esc($final) . " > " . sh_esc($opt{o});
+    say "\t\$(RM) " . sh_esc($final);
   }
   else {
-    say "\tmv -f \$< $opt{o}";
+    say "\tmv -f " . sh_esc($final) . " " . sh_esc($opt{o});
   }
 }
 else {
-  say "\tcat \$< >&3";
-  say "\t\$(RM) \$<";
+  say "\tcat " . sh_esc($final) . " >&3";
+  say "\t\$(RM) " . sh_esc($final);
 }
 close $MF;
 select STDOUT;
 
 my $mopt = $opt{'q'} ? '--silent' : '';
-system('bash', '-c', "make $mopt -j $opt{j} -C $TD all 3>&1 1>&2")==0
+(my $td_q = $TD) =~ s/'/'\\''/g;
+system('bash', '-c', "make $mopt -j $opt{j} -C '$td_q' all 3>&1 1>&2")==0
   or err("Error sorting files (exit code " . ($? >> 8) . ")");
 # BUG: make uses STDERR with -n mode?
 
 msg("$TD should be cleaned up now.");
 msg("Sorting complete.");
 exit(0);
+
+#.............................................
+sub mk_esc {
+  my($s) = @_;
+  $s =~ s/\$/\$\$/g;
+  $s =~ s/([ :#])/\\$1/g;
+  return $s;
+}
+
+#.............................................
+sub sh_esc {
+  my($s) = @_;
+  $s =~ s/'/'\\''/g;
+  $s = "'$s'";
+  $s =~ s/\$/\$\$/g;
+  return $s;
+}
 
 #.............................................
 sub compress {
@@ -156,14 +175,15 @@ sub compress {
 sub zcat {
   my @out;
   for my $in (@_) {
-    EXT:
+    my $q = sh_esc($in);
+    my $item = $q;
     for my $ext (keys %ZCAT) {
       if ($in =~ m/\.$ext$/) {
-        $in = '<('.$ZCAT{$ext}." -dcf $in)";
-        last EXT;
+        $item = '<('.$ZCAT{$ext}." -dcf $q)";
+        last;
       }
     }
-    push @out, $in;
+    push @out, $item;
   }
   return @out;
 }
