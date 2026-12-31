@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.8';
+my $VER = '0.5.9';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -57,8 +57,7 @@ $opt{t}=0 if $opt{t} && not have_exe('vmtouch', 1);
 msg("System has $cpus CPUs and $ram GB RAM");
 msg("Have",0+@file,"files to sort.");    
 
-my %size_of = (map { $_=>(-s $_) } @file);
-my $size_tot = sum(values %size_of);
+my $size_tot = sum(map { -s $_ // 0 } @file) // 0;
 msg(sprintf "Input data totals %.3f GB", $size_tot/1E9);
 msg("Will do a $opt{k}-way tree merge");
 
@@ -197,7 +196,7 @@ sub read_lines {
     or err("Can't open '$filename'");
   my @lines = <$FILE>;
   chomp @lines;
-  return @lines;  
+  return grep { m/\S/ } @lines;
 }
 #.............................................
 sub is_int {
