@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.1';
+my $VER = '0.5.2';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -50,7 +50,7 @@ map { -r $_ or err("File '$_' not readable") } @file;
 
 msg("This is $EXE $VER");
 have_exe("sort");
-$opt{t}=0 if not have_exe('vmtouch');
+$opt{t}=0 if $opt{t} && not have_exe('vmtouch', 1);
 msg("System has $cpus CPUs and $ram GB RAM");
 msg("Have",0+@file,"files to sort.");    
 
@@ -159,9 +159,9 @@ sub zcat {
 sub have_exe {
   my($exe, $optional) = @_;
   my($path) = qx"command -v '$exe'";
-  chomp $path;
+  chomp($path //= '');
   !$optional && !$path and err("Please install '$exe'");
-  msg("Using $exe => $path");
+  msg("Using $exe => $path") if $path;
   return $path;
 }
 #.............................................
