@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.6';
+my $VER = '0.5.7';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -138,7 +138,7 @@ system('bash', '-c', "make $mopt -j $opt{j} -C $TD all 3>&1 1>&2")==0
 # BUG: make uses STDERR with -n mode?
 
 msg("$TD should be cleaned up now.");
-msg("Sorting complete.", $opt{'n'} ? " (Dry-run)" : "");
+msg("Sorting complete.");
 exit(0);
 
 #.............................................
