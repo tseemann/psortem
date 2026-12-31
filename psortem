@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.7';
+my $VER = '0.5.8';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -131,10 +131,11 @@ else {
   say "\t\$(RM) \$<";
 }
 close $MF;
+select STDOUT;
 
 my $mopt = $opt{'q'} ? '--silent' : '';
 system('bash', '-c', "make $mopt -j $opt{j} -C $TD all 3>&1 1>&2")==0
-  or err("Error sorting files: $!");
+  or err("Error sorting files (exit code " . ($? >> 8) . ")");
 # BUG: make uses STDERR with -n mode?
 
 msg("$TD should be cleaned up now.");
