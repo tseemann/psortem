@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.4';
+my $VER = '0.5.5';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -34,7 +34,10 @@ $opt{v} and show_version();
 $opt{h} and show_help(0);
 $opt{C} and show_citation();
 is_int($opt{k}, '-k INT', 2, 1024);
--f $opt{o} and err("Output -o $opt{o} already exists");
+if ($opt{o}) {
+  $opt{o} = File::Spec->rel2abs($opt{o});
+  -e $opt{o} and err("Output -o $opt{o} already exists");
+}
 $opt{n} and $opt{S} .= " --numeric-sort";
 
 my $cpus = cpus();
@@ -114,7 +117,13 @@ while (@file > 1) {
 @file==1 or err("Expected only 1 file at end!");
 say "all : @file";
 if ($opt{o}) {
-  say "\tmv -f \$< $opt{o}";
+  if (my $cmd = compress($opt{o})) {
+    say "\t$cmd \$< > $opt{o}";
+    say "\t\$(RM) \$<";
+  }
+  else {
+    say "\tmv -f \$< $opt{o}";
+  }
 }
 else {
   say "\tcat \$< >&3";
@@ -132,13 +141,14 @@ msg("Sorting complete.", $opt{'n'} ? " (Dry-run)" : "");
 exit(0);
 
 #.............................................
-sub conpress {
+sub compress {
   my($fn) = @_;
   my $exts = join '|', keys %ZCAT;
   if ($fn =~ m/\.($exts)$/) {
-    return " | $ZCAT{$1} -cf > $fn";
+    have_exe($ZCAT{$1});
+    return "$ZCAT{$1} -cf";
   }
-  return " > $fn";
+  return '';
 }
 
 #.............................................
@@ -231,6 +241,7 @@ OPTIONS
   -j CPUS  Threads to use [$opt{j}]
   -k INT   Files to merge per CPU [$opt{k}]
   -f FOFN  File of filenames to sort
+  -o FILE  Output file (supports compression suffix) [stdout]
   -T DIR   Fast temporary directory [$opt{T}]
   -s       Sort input files first
   -S STR   Unix 'sort' options eg. -k1,1n -t\$'\\t' 

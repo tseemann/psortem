@@ -71,6 +71,7 @@ Use `psortem -h` for full help:
   -j CPUS  Threads to use [0]
   -k INT   Files to merge per CPU [16]
   -f FOFN  File of filenames to sort
+  -o FILE  Output file (supports compression suffix) [stdout]
   -T DIR   Fast temporary directory [/tmp/tseemann]
   -s       Sort input files first
   -S STR   Unix 'sort' options eg. -k1,1n -t$'\t'
