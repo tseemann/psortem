@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.5';
+my $VER = '0.5.6';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -73,7 +73,8 @@ select $MF;
 say "SHELL := bash";
 say ".PHONY: all";
 say "RM := rm -f";
-say "SORT := LC_ALL=C sort $opt{S} -T $TD --batch-size=$opt{k}";
+(my $sort_opts = $opt{S}) =~ s/\$/\$\$/g;
+say "SORT := LC_ALL=C sort $sort_opts -T $TD --batch-size=$opt{k}";
 
 # keep only 2 of a run
 # | awk '$$0==p{c++} $$0!=p{c=1;p=$$0} c<=2' > intermediate_merged.txt
