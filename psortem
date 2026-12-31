@@ -9,7 +9,7 @@ use File::Basename;
 use File::Spec;
 
 my $EXE = basename($0);
-my $VER = '0.5.2';
+my $VER = '0.5.3';
 my $URL = "https://github.com/tseemann/psortem";
 
 my %ZCAT = (
@@ -26,7 +26,7 @@ my %opt = (
 );
 
 sub msg { say STDERR "@_" unless $opt{'q'} };
-sub err { msg("ERROR:", @_); exit(1); }
+sub err { say STDERR "ERROR: @_"; exit(1); }
 
 getopts('j:k:f:T:S:o:vhqstnC', \%opt) or exit(-1);
 
